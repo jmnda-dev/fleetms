@@ -4,6 +4,6 @@
     "ash-functions",
     "citext",
     "pg_trgm",
-    "ash_money_v5"
+    "ash_money_v6"
   ]
 }

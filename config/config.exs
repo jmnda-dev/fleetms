@@ -223,6 +223,26 @@ config :ex_aws,
   http_client: Fleetms.Storage.S3.ReqClient,
   json_codec: Jason
 
+# ex_money 6.x formats currencies through the `localize` library, which resolves
+# its default locale (in the absence of config) from the host's $LANG. Pin it
+# explicitly so formatting is deterministic across machines and CI rather than
+# inherited from the environment. The app is Zambia-oriented (ZMW), so the default
+# is en-ZM. localize bundles only `en`/`und`; otp_app points the locale cache at
+# this app's own priv, where en-ZM's data is committed
+# (priv/localize/locales/en-ZM.etf) so it ships with the app and needs no
+# build-time download. To refresh or add a locale:
+# `mix localize.download_locales <locale>`.
+config :localize,
+  otp_app: :fleetms,
+  default_locale: "en-ZM",
+  supported_locales: ["en-ZM"]
+
+# ex_money 6.x deprecates auto-starting the exchange-rate retriever. This app is
+# single-currency per organization and never converts between currencies, so the
+# service is unnecessary — turn it off to drop the background HTTP poller and the
+# deprecation warning.
+config :ex_money, auto_start_exchange_rate_service: false
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
