@@ -35,7 +35,7 @@ defmodule Fleetms.Individuals.PoolTest do
     Individuals.ensure_pool!(staff())
     {_owner, org} = user_with_org_fixture("Real Client Co")
 
-    stats = Fleetms.PlatformStats.overview()
+    stats = Fleetms.Platform.Stats.overview()
 
     expected_clients =
       Fleetms.Accounts.list_organizations!(authorize?: false)

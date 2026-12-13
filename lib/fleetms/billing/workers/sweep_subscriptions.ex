@@ -6,6 +6,14 @@ defmodule Fleetms.Billing.Workers.SweepSubscriptions do
   """
   use Oban.Worker, queue: :billing, max_attempts: 3
 
+  # The cron still fires on every deployment, so skip the work when the optional
+  # billing module is off — there is nothing to sweep.
   @impl Oban.Worker
-  def perform(_job), do: Fleetms.Billing.Lifecycle.run()
+  def perform(_job) do
+    if Fleetms.FeatureFlags.billing?() do
+      Fleetms.Billing.Lifecycle.run()
+    else
+      :ok
+    end
+  end
 end

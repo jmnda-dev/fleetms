@@ -22,5 +22,14 @@ defmodule Fleetms.FeatureFlagsTest do
   test "names lists the known flags" do
     assert :individual_registration in FeatureFlags.names()
     assert :user_registration in FeatureFlags.names()
+    assert :platform_admin in FeatureFlags.names()
+    assert :billing in FeatureFlags.names()
+  end
+
+  test "the optional platform-admin and billing modules default to off" do
+    FeatureFlags.ensure_defaults!()
+
+    refute FeatureFlags.platform_admin?()
+    refute FeatureFlags.billing?()
   end
 end

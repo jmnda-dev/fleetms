@@ -96,7 +96,7 @@ defmodule Seeds do
   # sign in (provisioning creates the account passwordless).
   def individual(admin, pool, email, first, last) do
     {:ok, result} =
-      Fleetms.Provisioning.provision_client(
+      Fleetms.Platform.Provisioning.provision_client(
         %{
           account_type: "individual",
           client_email: email,

@@ -3,7 +3,7 @@ defmodule FleetmsWeb.AdminLive.Dashboard do
   Platform admin: a tenant-less rollup of the whole platform.
 
   Reachable only by platform staff (`is_super_admin`). The figures come from
-  `Fleetms.PlatformStats`, which reads across every tenant via the super-admin
+  `Fleetms.Platform.Stats`, which reads across every tenant via the super-admin
   bypass. This is the landing page of the admin console; the per-client list
   lives at `/admin/organizations`.
   """
@@ -11,7 +11,7 @@ defmodule FleetmsWeb.AdminLive.Dashboard do
 
   @impl true
   def mount(_params, _session, socket) do
-    stats = Fleetms.PlatformStats.overview()
+    stats = Fleetms.Platform.Stats.overview()
 
     {:ok, assign(socket, page_title: gettext("Platform Admin"), stats: stats)}
   end

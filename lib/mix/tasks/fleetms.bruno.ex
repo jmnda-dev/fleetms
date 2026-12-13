@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Fleetms.Bruno do
+  use Boundary, classify_to: FleetmsWeb
+
   @shortdoc "Generate a Bruno API collection from the JSON:API OpenAPI spec"
 
   @moduledoc """

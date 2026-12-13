@@ -126,10 +126,5 @@ defmodule Fleetms.Accounts do
       define :assign_user_role, action: :assign
       define :revoke_user_role, action: :revoke
     end
-
-    resource Fleetms.Accounts.PlatformAccessLog do
-      define :record_platform_access, action: :record
-      define :list_platform_access_logs, action: :list
-    end
   end
 end

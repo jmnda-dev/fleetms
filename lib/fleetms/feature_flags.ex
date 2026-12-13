@@ -32,6 +32,19 @@ defmodule Fleetms.FeatureFlags do
     * `:onboarding_checklist` (default on) — the dashboard onboarding checklist.
     * `:demo_mode` (default off) — mark the deployment as a public demo (banner,
       and a hook you can use to soften destructive actions). Reserved.
+    * `:platform_admin` (default **off**) — the cross-organization platform-staff
+      console at `/admin` (managing clients across orgs, the individuals pool,
+      provisioning, the access log). An optional operator module; off ⇒ the
+      console and its navigation links are hidden. Enable it on a deployment that
+      runs the platform. *Enforced: the `/admin` routes, the cross-org staff-access
+      session, and the Platform Admin navigation are all gated on this flag.*
+    * `:billing` (default **off**) — the subscription/billing module (plans,
+      subscriptions, invoices, payment providers) and the in-app billing page.
+      Optional and commercial; off ⇒ the billing UI and the dashboard billing
+      notice are hidden. Enable it on a deployment that charges for the service.
+      *Enforced: the billing page, the dashboard notice, the payment-provider
+      callbacks, the nav link and the daily subscription sweep are all gated on
+      this flag.*
   """
 
   # {flag, default_enabled?}
@@ -44,7 +57,9 @@ defmodule Fleetms.FeatureFlags do
     email_notifications: true,
     sms_notifications: false,
     onboarding_checklist: true,
-    demo_mode: false
+    demo_mode: false,
+    platform_admin: false,
+    billing: false
   ]
 
   @doc "All known flag names."
@@ -64,6 +79,8 @@ defmodule Fleetms.FeatureFlags do
   def sms_notifications?, do: enabled?(:sms_notifications)
   def onboarding_checklist?, do: enabled?(:onboarding_checklist)
   def demo_mode?, do: enabled?(:demo_mode)
+  def platform_admin?, do: enabled?(:platform_admin)
+  def billing?, do: enabled?(:billing)
 
   @spec enable(atom()) :: :ok | {:error, any()}
   def enable(flag) when is_atom(flag), do: FunWithFlags.enable(flag)

@@ -3,6 +3,10 @@ defmodule Fleetms.Application do
   # for more information on OTP Applications
   @moduledoc false
 
+  # The start-up module wires the core app and the web endpoint together, so it sits
+  # in its own top-level boundary that is allowed to use both.
+  use Boundary, top_level?: true, deps: [Fleetms, FleetmsWeb]
+
   use Application
 
   @impl true

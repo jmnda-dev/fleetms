@@ -1,4 +1,4 @@
-defmodule Fleetms.ProvisioningTest do
+defmodule Fleetms.Platform.ProvisioningTest do
   @moduledoc """
   End-to-end staff provisioning: an organization, its KYC profile, and a
   restricted Client member created in one call.
@@ -9,7 +9,8 @@ defmodule Fleetms.ProvisioningTest do
 
   alias Fleetms.Accounts
   alias Fleetms.Accounts.{Role, UserOrganization}
-  alias Fleetms.{Individuals, Provisioning}
+  alias Fleetms.Individuals
+  alias Fleetms.Platform.Provisioning
 
   setup do
     on_exit(fn -> Application.delete_env(:fleetms, :individuals_pool_org_id) end)
@@ -117,7 +118,9 @@ defmodule Fleetms.ProvisioningTest do
 
     # The KYC profile is scoped to this individual (owner_id), not the whole org.
     assert result.client_profile.owner_id == client.id
-    assert Accounts.get_client_profile_for_owner!(client.id, actor: staff).id == result.client_profile.id
+
+    assert Accounts.get_client_profile_for_owner!(client.id, actor: staff).id ==
+             result.client_profile.id
   end
 
   test "two individuals share one pool org, each with their own profile" do

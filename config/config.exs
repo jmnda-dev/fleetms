@@ -84,7 +84,8 @@ config :fleetms,
     Fleetms.Expenses,
     Fleetms.Drivers,
     Fleetms.Contacts,
-    Fleetms.Billing
+    Fleetms.Billing,
+    Fleetms.Platform
   ],
   ash_authentication: [return_error_on_invalid_magic_link_token?: true],
   # Per-{user, organization} permission cache TTL, in seconds.

@@ -25,13 +25,20 @@ defmodule FleetmsWeb.BillingLive do
   def handle_params(_params, _uri, socket) do
     scope = socket.assigns.current_scope
 
-    if Scope.owner?(scope) do
-      {:noreply, load_billing(socket)}
-    else
-      {:noreply,
-       socket
-       |> put_flash(:error, gettext("Only the organization owner can manage billing."))
-       |> push_navigate(to: ~p"/o/#{scope.organization}")}
+    cond do
+      # With the optional billing module off, the page is dormant: send the owner
+      # back to their dashboard.
+      not Fleetms.FeatureFlags.billing?() ->
+        {:noreply, push_navigate(socket, to: ~p"/o/#{scope.organization}")}
+
+      Scope.owner?(scope) ->
+        {:noreply, load_billing(socket)}
+
+      true ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Only the organization owner can manage billing."))
+         |> push_navigate(to: ~p"/o/#{scope.organization}")}
     end
   end
 

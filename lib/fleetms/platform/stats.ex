@@ -1,4 +1,4 @@
-defmodule Fleetms.PlatformStats do
+defmodule Fleetms.Platform.Stats do
   @moduledoc """
   Cross-tenant rollup numbers for the platform-admin console.
 

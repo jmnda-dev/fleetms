@@ -7,6 +7,12 @@ defmodule FleetmsWeb.Billing.LencoWebhookControllerTest do
 
   setup :shared_org
 
+  setup do
+    # The billing module is off by default; the webhook endpoint needs it on.
+    Fleetms.FeatureFlags.enable(:billing)
+    :ok
+  end
+
   defp sign(body) do
     key = :sha256 |> :crypto.hash(@token) |> Base.encode16(case: :lower)
     :hmac |> :crypto.mac(:sha512, key, body) |> Base.encode16(case: :lower)

@@ -7,6 +7,12 @@ defmodule FleetmsWeb.Billing.DpoReturnControllerTest do
 
   setup :shared_org
 
+  setup do
+    # The billing module is off by default; the provider callback needs it on.
+    Fleetms.FeatureFlags.enable(:billing)
+    :ok
+  end
+
   defp stub_dpo(xml), do: Req.Test.stub(@stub, fn conn -> Req.Test.text(conn, xml) end)
 
   defp processing_payment(org) do

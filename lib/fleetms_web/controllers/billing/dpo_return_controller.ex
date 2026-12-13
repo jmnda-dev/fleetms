@@ -13,6 +13,18 @@ defmodule FleetmsWeb.Billing.DpoReturnController do
   alias Fleetms.Billing
   alias Fleetms.Billing.Payments
 
+  # Dormant when the optional billing module is off: there are no payments to return
+  # from, so the callback simply doesn't exist.
+  plug :require_billing_module
+
+  defp require_billing_module(conn, _opts) do
+    if Fleetms.FeatureFlags.billing?() do
+      conn
+    else
+      conn |> send_resp(404, "Not found") |> halt()
+    end
+  end
+
   def show(conn, params) do
     status =
       with ref when is_binary(ref) <- params["CompanyRef"],

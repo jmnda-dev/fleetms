@@ -9,7 +9,7 @@ defmodule FleetmsWeb.AdminLive.AccessLog do
   """
   use FleetmsWeb, :live_view
 
-  alias Fleetms.Accounts
+  alias Fleetms.Platform
 
   @limit 50
 
@@ -27,7 +27,7 @@ defmodule FleetmsWeb.AdminLive.AccessLog do
     page = socket.assigns.page
 
     data =
-      Accounts.list_platform_access_logs!(%{},
+      Platform.list_platform_access_logs!(%{},
         actor: socket.assigns.current_user,
         page: [limit: @limit, offset: (page - 1) * @limit, count: true]
       )

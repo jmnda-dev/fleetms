@@ -8,7 +8,7 @@
 <h1 align="center">FleetMS</h1>
 
 <p align="center">
-  <strong>An open-source fleet maintenance &amp; management app — built to show what the <a href="https://ash-hq.org">Ash Framework</a> can do.</strong>
+  <strong>An open-source fleet maintenance &amp; management app, built with Elixir, Phoenix and the <a href="https://ash-hq.org">Ash Framework</a>.</strong>
 </p>
 
 <p align="center">
@@ -28,25 +28,6 @@ a full web app, with a companion mobile app for drivers and field staff.
 <p align="center">
   <img src="docs/screenshots/dashboard.png" alt="FleetMS dashboard" width="900">
 </p>
-
-## ⚠️ About this project — please read
-
-This is a **learning and portfolio project**. Its main purpose is to be a thorough,
-real-world example of building a non-trivial application with the **Ash Framework**
-on Phoenix — multitenancy, authorization policies, background jobs, an audit trail,
-a JSON API, and more, all wired together in one app.
-
-A few honest things to set expectations:
-
-- **It is not a "clone, configure, and ship" product.** There is no production
-  customer running on it yet. Treat it as a reference you can read and learn from,
-  not a turnkey system to deploy for a real fleet tomorrow.
-- It is opinionated and still evolving. Some corners are polished, others are
-  works in progress (see [Project status](#project-status)).
-- If you are evaluating Ash for your own project and want to see how the pieces fit
-  together at a realistic scale, this is meant to be a useful place to look.
-
-With that out of the way — here is what it does.
 
 ## Features
 
@@ -97,11 +78,11 @@ With that out of the way — here is what it does.
 | **Issues** | **Bulk vehicle import** |
 | ![Issues](docs/screenshots/issues.png) | ![Import](docs/screenshots/vehicle-import.png) |
 
-## Why this is a nice showcase of Ash
+## How it uses Ash
 
 Almost all of the application's behaviour lives in **Ash resources** — the data
-model, the business rules, who can do what, and how it is all exposed. A quick tour
-of the Ash features this project leans on:
+model, the business rules, who can do what, and how it is all exposed. The Ash
+features this project uses:
 
 | What you'll see | How it's done |
 |---|---|
@@ -162,6 +143,29 @@ The one idea worth understanding before reading the code is **who the tenants ar
 If that model makes sense, the rest of the code reads easily. The deeper rationale
 lives in the module docs — start with `Fleetms.Individuals`, `Fleetms.Provisioning`
 and `FleetmsWeb.AdminLive.Dashboard`.
+
+### Core vs optional modules
+
+The fleet-management app is the core, and it stands on its own. Two things that only
+matter when FleetMS is run as a **commercial managed service** are packaged as
+**optional modules**, each behind a feature flag that is **off by default**:
+
+| Module | Flag | What it adds | Lives in |
+|---|---|---|---|
+| **Platform admin** | `:platform_admin` | The cross-organization staff console at `/admin` — a rollup across every org, the client list, the individuals pool, provisioning (KYC) and the access log — plus the cross-org staff-access session that powers it. | `lib/fleetms/platform/` |
+| **Billing** | `:billing` | Subscription plans, subscriptions and their entitlement, invoices, payments and the payment-provider integrations (DPO, Lenco), the in-app billing page, and the daily subscription sweep. | `lib/fleetms/billing/` |
+
+With both flags off (the default), the app is a plain multi-organization fleet
+manager: no `/admin` console, no billing page, no payment callbacks, no super-admin
+powers, and the related navigation is hidden. Nothing in these modules runs. Turn a
+flag on — from `/admin/feature-flags` or `Fleetms.FeatureFlags.enable/1` — on a
+deployment that actually runs the platform or charges for the service.
+
+The dependency only ever points one way: the optional modules depend on the core,
+and the core never depends on them. That one-way rule is enforced at compile time by
+the [`boundary`](https://hex.pm/packages/boundary) library, so the fleet app can be
+read, run and reasoned about without the operator layer. Each module's folder has a
+`README.md` with the details.
 
 ### Code layout
 
@@ -245,8 +249,7 @@ notifications. It has not yet been used by a real fleet in production.
 ## License
 
 Released under the [MIT License](LICENSE) — you are free to use, copy, modify, and
-distribute it, including commercially. It is provided "as is", with no warranty; see
-the "About this project" note near the top before relying on it for anything real.
+distribute it, including commercially. It is provided "as is", with no warranty.
 
 ---
 

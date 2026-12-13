@@ -30,13 +30,16 @@ defmodule FleetmsWeb.DashboardLive do
   @impl true
   def handle_params(_params, _uri, socket) do
     scope = socket.assigns.current_scope
-    {:noreply, assign_async(socket, :dashboard_data, fn -> load_dashboard(scope) end)}
+    # Resolve the billing flag on the LiveView process (cheap, cached) so the async
+    # data load stays untouched when the optional billing module is off.
+    billing? = Fleetms.FeatureFlags.billing?()
+    {:noreply, assign_async(socket, :dashboard_data, fn -> load_dashboard(scope, billing?) end)}
   end
 
   # Loads everything the dashboard shows in one background task, so the page
   # shell (nav, header) paints immediately and the body fills in when the data
   # is ready instead of blocking the first render on ~11 queries.
-  defp load_dashboard(scope) do
+  defp load_dashboard(scope, billing?) do
     {:ok,
      %{
        dashboard_data: %{
@@ -46,15 +49,16 @@ defmodule FleetmsWeb.DashboardLive do
          renewals: Dashboard.due_renewals(scope),
          recent_issues: Dashboard.recent_issues(scope),
          low_stock: Dashboard.low_stock_parts(scope),
-         billing_notice: billing_notice(scope),
+         billing_notice: billing_notice(scope, billing?),
          onboarding: onboarding(scope)
        }
      }}
   end
 
-  # Only the owner sees (and can act on) billing; others aren't shown dunning.
-  defp billing_notice(scope) do
-    if Fleetms.Scope.owner?(scope) do
+  # Only the owner sees (and can act on) billing; others aren't shown dunning. With
+  # the optional billing module off, there is no notice at all.
+  defp billing_notice(scope, billing?) do
+    if billing? and Fleetms.Scope.owner?(scope) do
       Fleetms.Billing.Entitlement.notice_for_organization(scope.organization.id)
     end
   end

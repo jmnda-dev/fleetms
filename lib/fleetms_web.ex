@@ -17,6 +17,13 @@ defmodule FleetmsWeb do
   those modules here.
   """
 
+  # Web layer boundary. It may use the core app and both optional add-ons, since the
+  # UI is where admin and billing screens live. It exports only what the application
+  # start-up needs; everything else in the web layer stays internal to it.
+  use Boundary,
+    deps: [Fleetms, Fleetms.Platform, Fleetms.Billing],
+    exports: [Endpoint, Telemetry]
+
   def static_paths,
     do:
       ~w(assets fonts fontawesome images favicon.ico robots.txt manifest.json service-worker.js offline.html)

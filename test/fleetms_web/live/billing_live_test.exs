@@ -7,8 +7,20 @@ defmodule FleetmsWeb.BillingLiveTest do
   alias Fleetms.Scope
 
   setup %{conn: conn} do
+    # The billing module is off by default; the billing page needs it on.
+    Fleetms.FeatureFlags.enable(:billing)
     {owner, org} = user_with_org_fixture()
     %{conn: log_in_user(conn, owner), org: org, scope: Scope.new(owner, org, true)}
+  end
+
+  test "the billing page redirects to the dashboard when the module is off", %{
+    conn: conn,
+    org: org
+  } do
+    Fleetms.FeatureFlags.disable(:billing)
+
+    assert {:error, {:live_redirect, %{to: path}}} = live(conn, ~p"/o/#{org}/billing")
+    assert path == ~p"/o/#{org}"
   end
 
   test "the owner sees the billing page with the plan catalogue", %{conn: conn, org: org} do

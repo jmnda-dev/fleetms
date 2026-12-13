@@ -11,6 +11,7 @@ defmodule FleetmsWeb.AdminLive.OrganizationShow do
   use FleetmsWeb, :live_view
 
   alias Fleetms.Accounts
+  alias Fleetms.Platform
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -24,7 +25,7 @@ defmodule FleetmsWeb.AdminLive.OrganizationShow do
         {:ok,
          socket
          |> assign(page_title: org.name, org: org)
-         |> assign(stats: Fleetms.PlatformStats.for_organization(org))
+         |> assign(stats: Fleetms.Platform.Stats.for_organization(org))
          |> assign(access_log: recent_access(user, org))
          |> assign(show_suspend: false)
          |> load_billing(org.id)}
@@ -38,7 +39,7 @@ defmodule FleetmsWeb.AdminLive.OrganizationShow do
   end
 
   defp recent_access(user, org) do
-    Accounts.list_platform_access_logs!(%{organization_id: org.id},
+    Platform.list_platform_access_logs!(%{organization_id: org.id},
       actor: user,
       page: [limit: 10]
     ).results
@@ -125,7 +126,7 @@ defmodule FleetmsWeb.AdminLive.OrganizationShow do
   end
 
   defp record_access(user, org) do
-    Accounts.record_platform_access(%{organization_id: org.id}, actor: user)
+    Platform.record_platform_access(%{organization_id: org.id}, actor: user)
   rescue
     _ -> :ok
   end

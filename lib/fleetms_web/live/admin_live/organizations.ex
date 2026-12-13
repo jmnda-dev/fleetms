@@ -9,6 +9,7 @@ defmodule FleetmsWeb.AdminLive.Organizations do
   use FleetmsWeb, :live_view
 
   alias Fleetms.Accounts
+  alias Fleetms.Platform
 
   @impl true
   def mount(_params, _session, socket) do
@@ -49,7 +50,7 @@ defmodule FleetmsWeb.AdminLive.Organizations do
   end
 
   defp record_access(user, org) do
-    Accounts.record_platform_access(%{organization_id: org.id}, actor: user)
+    Platform.record_platform_access(%{organization_id: org.id}, actor: user)
   rescue
     _ -> :ok
   end

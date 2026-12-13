@@ -10,9 +10,10 @@ defmodule Fleetms.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      compilers: [:boundary, :phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
       consolidate_protocols: Mix.env() != :dev,
+      boundary: [default: [check: [aliases: true]]],
       usage_rules: usage_rules()
     ]
   end
@@ -66,6 +67,7 @@ defmodule Fleetms.MixProject do
       {:open_api_spex, "~> 3.22"},
       {:igniter, "~> 0.6", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:boundary, "~> 0.10", runtime: false},
       {:phoenix, "~> 1.8.7"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},

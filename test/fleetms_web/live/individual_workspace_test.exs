@@ -20,7 +20,7 @@ defmodule FleetmsWeb.IndividualWorkspaceTest do
     admin = user_fixture() |> Ash.Seed.update!(%{is_super_admin: true})
 
     {:ok, result} =
-      Fleetms.Provisioning.provision_client(
+      Fleetms.Platform.Provisioning.provision_client(
         %{
           account_type: "individual",
           client_email: "chanda-#{System.unique_integer([:positive])}@example.com",

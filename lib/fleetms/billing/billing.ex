@@ -11,6 +11,21 @@ defmodule Fleetms.Billing do
   """
   use Ash.Domain, otp_app: :fleetms, extensions: [AshPhoenix]
 
+  # Optional subscription/billing add-on. `top_level?: true` lifts it out of the core
+  # `Fleetms` tree so the web layer can depend on it while the core cannot. It depends
+  # on the core app and nothing else; the core must never depend back on it.
+  # `exports: :all` lets the web layer reach the billing resources, enums and
+  # lifecycle helpers it renders.
+  #
+  # `dirty_xrefs` tolerates the one pre-existing reference to the web endpoint: the
+  # DPO payment provider builds its return URL with `FleetmsWeb.Endpoint.url/0`. Left
+  # as-is to keep this change focused on the optional-module boundary.
+  use Boundary,
+    top_level?: true,
+    deps: [Fleetms],
+    exports: :all,
+    dirty_xrefs: [FleetmsWeb.Endpoint]
+
   resources do
     resource Fleetms.Billing.Plan do
       define :list_plans, action: :read

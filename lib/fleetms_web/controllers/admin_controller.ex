@@ -12,6 +12,21 @@ defmodule FleetmsWeb.AdminController do
 
   alias Fleetms.{Accounts, Individuals}
 
+  # The platform-admin module must be enabled; with it off, these routes are dormant
+  # like the rest of the `/admin` console.
+  plug :require_platform_admin_module
+
+  defp require_platform_admin_module(conn, _opts) do
+    if Fleetms.FeatureFlags.platform_admin?() do
+      conn
+    else
+      conn
+      |> put_flash(:error, "You don't have access to that.")
+      |> redirect(to: ~p"/")
+      |> halt()
+    end
+  end
+
   def enter_individual(conn, %{"owner_id" => owner_id}) do
     user = conn.assigns[:current_user]
 

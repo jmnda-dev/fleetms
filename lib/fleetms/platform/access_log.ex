@@ -1,4 +1,4 @@
-defmodule Fleetms.Accounts.PlatformAccessLog do
+defmodule Fleetms.Platform.AccessLog do
   @moduledoc """
   An audit record of platform staff (a super-admin) entering an organization they
   are not a member of, to act on the client's behalf.
@@ -8,7 +8,7 @@ defmodule Fleetms.Accounts.PlatformAccessLog do
   """
   use Ash.Resource,
     otp_app: :fleetms,
-    domain: Fleetms.Accounts,
+    domain: Fleetms.Platform,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer]
 

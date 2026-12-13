@@ -4,7 +4,7 @@ defmodule FleetmsWeb.AdminLive.Provision do
 
   Creates the client's organization, records their KYC details, and invites the
   primary contact as a restricted `Client` member (staff run the org). See
-  `Fleetms.Provisioning` for the orchestration and why the client is not an owner.
+  `Fleetms.Platform.Provisioning` for the orchestration and why the client is not an owner.
   """
   use FleetmsWeb, :live_view
 
@@ -36,7 +36,7 @@ defmodule FleetmsWeb.AdminLive.Provision do
 
   @impl true
   def handle_event("submit", %{"provision" => params}, socket) do
-    case Fleetms.Provisioning.provision_client(params, socket.assigns.current_user) do
+    case Fleetms.Platform.Provisioning.provision_client(params, socket.assigns.current_user) do
       {:ok, result} ->
         {:noreply,
          socket
@@ -83,11 +83,15 @@ defmodule FleetmsWeb.AdminLive.Provision do
   defp error_message({:required, :name}), do: gettext("An organization name is required.")
   defp error_message({:required, :client_email}), do: gettext("The client's email is required.")
   defp error_message({:required, :contact_name}), do: gettext("A contact name is required.")
-  defp error_message(:client_role_missing), do: gettext("Could not find the Client role for the new organization.")
+
+  defp error_message(:client_role_missing),
+    do: gettext("Could not find the Client role for the new organization.")
+
   defp error_message(:forbidden), do: gettext("You don't have access to provision clients.")
 
   defp error_message(:individual_registration_disabled),
     do: gettext("Individual client registration is currently disabled.")
+
   defp error_message(_), do: gettext("Something went wrong while provisioning the client.")
 
   @impl true

@@ -277,7 +277,10 @@ defmodule FleetmsWeb.Layouts do
                 {gettext("Organization Settings")}
               </.menu_link>
               <.menu_link
-                :if={@current_scope.user && @current_scope.user.is_super_admin}
+                :if={
+                  @current_scope.user && @current_scope.user.is_super_admin &&
+                    Fleetms.FeatureFlags.platform_admin?()
+                }
                 navigate={~p"/admin"}
                 icon="fa-shield-halved"
               >
@@ -547,7 +550,10 @@ defmodule FleetmsWeb.Layouts do
             {to_string(@current_user.email)}
           </span>
           <.link
-            :if={@current_user && @current_user.is_super_admin}
+            :if={
+              @current_user && @current_user.is_super_admin &&
+                Fleetms.FeatureFlags.platform_admin?()
+            }
             navigate={~p"/admin"}
             class="mr-1 inline-flex items-center gap-1.5 rounded-lg border border-brand-subtle bg-brand-softer px-3 py-2 text-sm font-medium text-fg-brand-strong hover:bg-brand-soft"
           >
@@ -1026,7 +1032,7 @@ defmodule FleetmsWeb.Layouts do
             navigate={~p"/o/#{@current_scope.organization}/reports"}
           />
           <.nav_link
-            :if={Fleetms.Scope.owner?(@current_scope)}
+            :if={Fleetms.Scope.owner?(@current_scope) && Fleetms.FeatureFlags.billing?()}
             icon="fa-credit-card"
             label={gettext("Billing")}
             navigate={~p"/o/#{@current_scope.organization}/billing"}

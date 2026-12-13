@@ -16,6 +16,18 @@ defmodule FleetmsWeb.Billing.LencoWebhookController do
 
   require Logger
 
+  # Dormant when the optional billing module is off: no provider is configured, so
+  # the webhook endpoint simply doesn't exist.
+  plug :require_billing_module
+
+  defp require_billing_module(conn, _opts) do
+    if Fleetms.FeatureFlags.billing?() do
+      conn
+    else
+      conn |> send_resp(404, "Not found") |> halt()
+    end
+  end
+
   def create(conn, _params) do
     headers = Map.new(conn.req_headers)
     raw_body = CacheBodyReader.raw_body(conn)

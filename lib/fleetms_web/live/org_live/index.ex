@@ -26,7 +26,7 @@ defmodule FleetmsWeb.OrgLive.Index do
 
       <div class="mx-auto w-full max-w-3xl">
         <div
-          :if={@current_user.is_super_admin}
+          :if={@current_user.is_super_admin && Fleetms.FeatureFlags.platform_admin?()}
           class="mb-8 flex flex-col gap-3 rounded-lg border border-brand-subtle bg-brand-softer p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div class="flex items-start gap-3">

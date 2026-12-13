@@ -1,4 +1,4 @@
-defmodule Fleetms.Provisioning do
+defmodule Fleetms.Platform.Provisioning do
   @moduledoc """
   Platform-staff onboarding of a managed-service client.
 
@@ -90,13 +90,21 @@ defmodule Fleetms.Provisioning do
          {:ok, _member} <- invite_client(pool, attrs, staff),
          {:ok, profile} <- create_profile(pool, attrs, staff, client.id) do
       {:ok,
-       %{organization: pool, client_profile: profile, client_user: client, invite: {status, client}}}
+       %{
+         organization: pool,
+         client_profile: profile,
+         client_user: client,
+         invite: {status, client}
+       }}
     end
   end
 
   # Reuse an existing account for this email, or eagerly create a passwordless one.
   defp resolve_client_user(attrs) do
-    case Accounts.get_user_by_email(attrs[:client_email], authorize?: false, not_found_error?: false) do
+    case Accounts.get_user_by_email(attrs[:client_email],
+           authorize?: false,
+           not_found_error?: false
+         ) do
       {:ok, %User{} = user} ->
         {:ok, {:existing_account, user}}
 

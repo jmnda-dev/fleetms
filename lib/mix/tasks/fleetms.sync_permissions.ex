@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Fleetms.SyncPermissions do
+  use Boundary, classify_to: Fleetms
   use Mix.Task
 
   @shortdoc "Sync permission declarations from code to the database"

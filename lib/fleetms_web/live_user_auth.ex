@@ -38,9 +38,12 @@ defmodule FleetmsWeb.LiveUserAuth do
   end
 
   # Requires the user to be platform staff (`is_super_admin`) for the tenant-less
-  # `/admin` area. Chained after `:live_user_required`, so `current_user` is present.
+  # `/admin` area, and the optional platform-admin module to be enabled. Chained
+  # after `:live_user_required`, so `current_user` is present. With the module off
+  # the whole `/admin` console is dormant, so the gate also fails here.
   def on_mount(:require_platform_admin, _params, _session, socket) do
-    if socket.assigns[:current_user] && socket.assigns.current_user.is_super_admin do
+    if socket.assigns[:current_user] && socket.assigns.current_user.is_super_admin &&
+         Fleetms.FeatureFlags.platform_admin?() do
       {:cont, socket}
     else
       socket =
@@ -76,9 +79,10 @@ defmodule FleetmsWeb.LiveUserAuth do
       |> Ash.load!([user_organizations: [organization: [:member_count]]], actor: user)
       |> Map.get(:user_organizations)
 
-    # Non-staff with no organization go to creation. Platform staff always get the
-    # resolve hook (even with no orgs of their own) so they can enter any client's org.
-    if memberships == [] and not user.is_super_admin do
+    # Non-staff with no organization go to creation. Platform staff (with the module
+    # on) always get the resolve hook, even with no orgs of their own, so they can
+    # enter any client's org.
+    if memberships == [] and not staff?(user) do
       {:halt, redirect(socket, to: ~p"/orgs/new")}
     else
       socket =
@@ -97,13 +101,14 @@ defmodule FleetmsWeb.LiveUserAuth do
   # Resolves the `:org_id` (public_id) param against the user's memberships.
   defp resolve_organization(%{"org_id" => public_id}, _uri, socket) do
     user = socket.assigns.current_user
-    acting_as = user.is_super_admin && socket.assigns[:pool_acting_as]
+    staff? = staff?(user)
+    acting_as = staff? && socket.assigns[:pool_acting_as]
 
     case Enum.find(socket.assigns.memberships, &(&1.organization.public_id == public_id)) do
       nil ->
         # Not a member. Platform staff may still enter any org to act on the
         # client's behalf (a staff-access session, marked on the scope).
-        if user.is_super_admin do
+        if staff? do
           enter_as_staff(socket, user, public_id, acting_as)
         else
           socket =
@@ -120,7 +125,7 @@ defmodule FleetmsWeb.LiveUserAuth do
         cond do
           # A suspended organization is closed to its own members (non-payment,
           # abuse, …). Platform staff still get in via the non-member branch above.
-          org.status == :suspended and not user.is_super_admin ->
+          org.status == :suspended and not staff? ->
             socket =
               socket
               |> put_flash(
@@ -143,6 +148,12 @@ defmodule FleetmsWeb.LiveUserAuth do
   end
 
   defp resolve_organization(_params, _uri, socket), do: {:cont, socket}
+
+  # Cross-organization platform-staff powers (entering an org you don't belong to,
+  # managing a client in the pool, bypassing a suspension) require the optional
+  # platform-admin module to be enabled. With it off, a super-admin is treated like
+  # any other user, so the whole staff capability is dormant.
+  defp staff?(user), do: user.is_super_admin && Fleetms.FeatureFlags.platform_admin?()
 
   # Assigns the scope for an ordinary member entering their (active) organization.
   defp resolve_member_org(socket, user, org, membership) do

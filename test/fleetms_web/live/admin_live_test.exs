@@ -3,8 +3,21 @@ defmodule FleetmsWeb.AdminLiveTest do
 
   import Phoenix.LiveViewTest
 
+  # The platform-admin module is off by default; the /admin console needs it on.
+  setup do
+    Fleetms.FeatureFlags.enable(:platform_admin)
+    :ok
+  end
+
   defp super_admin do
     user_fixture() |> Ash.Seed.update!(%{is_super_admin: true})
+  end
+
+  test "the /admin console is unreachable when the platform-admin module is off", %{conn: conn} do
+    Fleetms.FeatureFlags.disable(:platform_admin)
+    conn = log_in_user(conn, super_admin())
+
+    assert {:error, {:redirect, %{to: "/"}}} = live(conn, ~p"/admin")
   end
 
   test "the dashboard shows a platform-wide rollup", %{conn: conn} do
@@ -60,7 +73,7 @@ defmodule FleetmsWeb.AdminLiveTest do
       email = "solo-#{System.unique_integer([:positive])}@example.com"
 
       {:ok, _} =
-        Fleetms.Provisioning.provision_client(
+        Fleetms.Platform.Provisioning.provision_client(
           %{account_type: "individual", client_email: email, contact_name: "Solo Client"},
           admin
         )
@@ -115,7 +128,7 @@ defmodule FleetmsWeb.AdminLiveTest do
 
     defp provision_individual(admin, contact) do
       {:ok, result} =
-        Fleetms.Provisioning.provision_client(
+        Fleetms.Platform.Provisioning.provision_client(
           %{
             account_type: "individual",
             client_email: "ind-#{System.unique_integer([:positive])}@example.com",
@@ -258,7 +271,7 @@ defmodule FleetmsWeb.AdminLiveTest do
       render_click(view, "enter", %{"id" => org.id})
       assert_redirect(view, ~p"/o/#{org}")
 
-      logs = Fleetms.Accounts.list_platform_access_logs!(actor: admin).results
+      logs = Fleetms.Platform.list_platform_access_logs!(actor: admin).results
       assert Enum.any?(logs, &(&1.organization_id == org.id and &1.admin_user_id == admin.id))
     end
   end
@@ -313,7 +326,7 @@ defmodule FleetmsWeb.AdminLiveTest do
     test "lists staff access events", %{conn: conn} do
       {_owner, org} = user_with_org_fixture("Logged Co")
       admin = super_admin()
-      Fleetms.Accounts.record_platform_access!(%{organization_id: org.id}, actor: admin)
+      Fleetms.Platform.record_platform_access!(%{organization_id: org.id}, actor: admin)
 
       conn = log_in_user(conn, admin)
       {:ok, _view, html} = live(conn, ~p"/admin/access-log")
