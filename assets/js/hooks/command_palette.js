@@ -5,6 +5,7 @@ export default {
   mounted() {
     this.input = this.el.querySelector("[data-cmdk-input]")
     this.active = -1
+    this.opened = false
 
     this.onWindowKeydown = (e) => {
       const key = e.key.toLowerCase()
@@ -23,13 +24,19 @@ export default {
     this.el
       .querySelector("[data-cmdk-backdrop]")
       ?.addEventListener("click", () => this.close())
+  },
 
-    // Results re-render as the user types; keep the highlight in range.
-    this.el.addEventListener("phx:update", () => this.clampActive())
+  // The LiveComponent re-renders every time the user types. Its server markup
+  // always carries the `hidden` class, so each patch re-adds it and would snap
+  // the palette shut. Re-apply the client-managed open state after every patch
+  // and keep the result highlight in range.
+  updated() {
+    if (this.opened) this.el.classList.remove("hidden")
+    this.clampActive()
   },
 
   isOpen() {
-    return !this.el.classList.contains("hidden")
+    return this.opened
   },
 
   toggle() {
@@ -37,6 +44,7 @@ export default {
   },
 
   open() {
+    this.opened = true
     this.el.classList.remove("hidden")
     document.body.classList.add("overflow-hidden")
     this.active = -1
@@ -47,6 +55,7 @@ export default {
   },
 
   close() {
+    this.opened = false
     this.el.classList.add("hidden")
     document.body.classList.remove("overflow-hidden")
     this.clearHighlight()
