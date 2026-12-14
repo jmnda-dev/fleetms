@@ -344,7 +344,14 @@ defmodule FleetmsWeb.CoreComponents do
           }
           {@rest}
         />
-        <span :if={@label} class="text-sm font-medium text-heading select-none">{@label}</span>
+        <span :if={@label} class="text-sm font-medium text-heading select-none">
+          {@label}<span
+            :if={required?(@rest)}
+            class="ml-0.5 text-danger"
+            aria-hidden="true"
+            title={gettext("Required")}
+          >*</span>
+        </span>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
       <.input_help help={@help} />
@@ -355,7 +362,13 @@ defmodule FleetmsWeb.CoreComponents do
   def input(%{type: "select"} = assigns) do
     ~H"""
     <div class="mb-4">
-      <.field_label :if={@label} for={@id} label={@label} tooltip={@tooltip} />
+      <.field_label
+        :if={@label}
+        for={@id}
+        label={@label}
+        tooltip={@tooltip}
+        required={required?(@rest)}
+      />
       <select
         id={@id}
         name={@name}
@@ -381,7 +394,13 @@ defmodule FleetmsWeb.CoreComponents do
   def input(%{type: "textarea"} = assigns) do
     ~H"""
     <div class="mb-4">
-      <.field_label :if={@label} for={@id} label={@label} tooltip={@tooltip} />
+      <.field_label
+        :if={@label}
+        for={@id}
+        label={@label}
+        tooltip={@tooltip}
+        required={required?(@rest)}
+      />
       <textarea
         id={@id}
         name={@name}
@@ -403,7 +422,13 @@ defmodule FleetmsWeb.CoreComponents do
   def input(assigns) do
     ~H"""
     <div class="mb-4">
-      <.field_label :if={@label} for={@id} label={@label} tooltip={@tooltip} />
+      <.field_label
+        :if={@label}
+        for={@id}
+        label={@label}
+        tooltip={@tooltip}
+        required={required?(@rest)}
+      />
       <input
         type={@type}
         name={@name}
@@ -427,11 +452,19 @@ defmodule FleetmsWeb.CoreComponents do
   attr :for, :string, default: nil
   attr :label, :string, required: true
   attr :tooltip, :string, default: nil
+  attr :required, :boolean, default: false
 
   defp field_label(assigns) do
     ~H"""
     <label for={@for} class="mb-2 flex items-center gap-1.5 text-sm font-medium text-heading">
-      {@label}
+      <span>
+        {@label}<span
+          :if={@required}
+          class="ml-0.5 text-danger"
+          aria-hidden="true"
+          title={gettext("Required")}
+        >*</span>
+      </span>
       <span :if={@tooltip} class="group relative inline-flex">
         <.icon name="fa-circle-info" class="cursor-help text-xs text-body" />
         <span class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-xs -translate-x-1/2 rounded bg-gray-900 px-2 py-1 text-xs font-normal text-white group-hover:block dark:bg-gray-700">
@@ -448,6 +481,13 @@ defmodule FleetmsWeb.CoreComponents do
     ~H"""
     <p :if={@help} class="mt-1 text-xs text-body">{@help}</p>
     """
+  end
+
+  # Whether an input was passed the `required` attribute. It arrives through the
+  # `:global` rest map, where a bare `required` becomes `true` and `required={false}`
+  # becomes `false`; anything but `nil`/`false` counts as required.
+  defp required?(rest) do
+    Map.get(rest, :required) not in [nil, false]
   end
 
   @doc """
@@ -526,7 +566,12 @@ defmodule FleetmsWeb.CoreComponents do
     ~H"""
     <div class="mb-4" data-invalid={@errors != []}>
       <label :if={@label} for={@id} class="block mb-2 text-sm font-medium text-heading">
-        {@label}
+        {@label}<span
+          :if={required?(@rest)}
+          class="ml-0.5 text-danger"
+          aria-hidden="true"
+          title={gettext("Required")}
+        >*</span>
       </label>
       <%!-- LiveView must not re-patch Tom Select's DOM; the hook owns it. --%>
       <div id={"#{@id}-ts-wrap"} phx-update="ignore">
@@ -672,7 +717,12 @@ defmodule FleetmsWeb.CoreComponents do
     ~H"""
     <div class="mb-4" data-invalid={@errors != []}>
       <label :if={@label} for={@id} class="block mb-2 text-sm font-medium text-heading">
-        {@label}
+        {@label}<span
+          :if={required?(@rest)}
+          class="ml-0.5 text-danger"
+          aria-hidden="true"
+          title={gettext("Required")}
+        >*</span>
       </label>
       <%!-- LiveView must not re-patch the Datepicker's DOM; the hook owns it. --%>
       <div id={"#{@id}-dp-wrap"} phx-update="ignore" class="relative">
@@ -747,7 +797,12 @@ defmodule FleetmsWeb.CoreComponents do
     ~H"""
     <div class="mb-4" data-invalid={@errors != []}>
       <label :if={@label} for={@id} class="block mb-2 text-sm font-medium text-heading">
-        {@label}
+        {@label}<span
+          :if={required?(@rest)}
+          class="ml-0.5 text-danger"
+          aria-hidden="true"
+          title={gettext("Required")}
+        >*</span>
       </label>
       <%!-- LiveView must not re-patch the editor's DOM; the hook owns it. --%>
       <div
